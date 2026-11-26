@@ -1,0 +1,1838 @@
+{
+ "generated_by": "graphify (python graphify.py build)",
+ "root": "/home/abdiel/Escritorio/PAN_KRAS/AMBER/Sistemas_Tarro/MD_CRYPTIC_ANALYSIS",
+ "analyses": {
+  "provenance": {
+   "modules": [
+    "mdcryptic/provenance.py",
+    "mdcryptic/amberout.py"
+   ]
+  },
+  "thermodynamic_qc": {
+   "modules": [
+    "mdcryptic/qc.py"
+   ]
+  },
+  "structural_qc": {
+   "modules": [
+    "mdcryptic/qc.py"
+   ]
+  },
+  "metal_site": {
+   "modules": [
+    "mdcryptic/qc.py"
+   ]
+  },
+  "hydration": {
+   "modules": [
+    "mdcryptic/qc.py"
+   ]
+  },
+  "gamd_qc": {
+   "modules": [
+    "mdcryptic/gamd.py"
+   ]
+  },
+  "gamd_reweight": {
+   "modules": [
+    "driver.py",
+    "mdcryptic/gamd.py"
+   ]
+  },
+  "global_dynamics": {
+   "modules": [
+    "mdcryptic/dynamics.py"
+   ]
+  },
+  "clustering": {
+   "modules": [
+    "mdcryptic/dynamics.py"
+   ]
+  },
+  "convergence": {
+   "modules": [
+    "mdcryptic/convergence.py"
+   ]
+  },
+  "pocket_detection": {
+   "modules": [
+    "mdcryptic/pockets/detect.py",
+    "mdcryptic/pockets/runner.py",
+    "mdcryptic/pockets/consensus.py",
+    "mdcryptic/pockets/crossarm.py",
+    "mdcryptic/pockets/export.py",
+    "mdcryptic/pockets/canonical.py",
+    "mdcryptic/pockets/anatomy.py"
+   ]
+  },
+  "pocket_dynamics": {
+   "modules": [
+    "mdcryptic/pocket_dynamics.py"
+   ]
+  },
+  "representatives": {
+   "modules": [
+    "mdcryptic/qc.py",
+    "mdcryptic/render.py"
+   ]
+  },
+  "figures": {
+   "modules": [
+    "mdcryptic/figures.py",
+    "mdcryptic/render.py"
+   ]
+  },
+  "tables": {
+   "modules": [
+    "driver.py"
+   ]
+  },
+  "reports": {
+   "modules": [
+    "mdcryptic/reports.py"
+   ]
+  }
+ },
+ "modules": {
+  "mdcryptic/__init__.py": {
+   "path": "mdcryptic/__init__.py",
+   "doc": "MD_CRYPTIC_ANALYSIS - analisis comparativo de dinamica y busqueda no sesgada de",
+   "classes": [],
+   "functions": [],
+   "imports": [],
+   "stages_written": []
+  },
+  "mdcryptic/amberout.py": {
+   "path": "mdcryptic/amberout.py",
+   "doc": "Lector de ficheros md.out de pmemd/sander y de gamd.log.",
+   "classes": [
+    {
+     "name": "MdOut",
+     "line": 43,
+     "doc": "Lo que un md.out declara sobre su propia corrida."
+    },
+    {
+     "name": "GamdLog",
+     "line": 389,
+     "doc": "Contenido de un gamd.log. Las columnas 7 y 8 son los dV en kcal/mol."
+    }
+   ],
+   "functions": [
+    {
+     "name": "_to_num",
+     "line": 191,
+     "doc": ""
+    },
+    {
+     "name": "parse_mdout",
+     "line": 200,
+     "doc": "Parsea un md.out. Lee la cabecera completa y solo la cola del cuerpo, para"
+    },
+    {
+     "name": "parse_gamdlog",
+     "line": 418,
+     "doc": ""
+    },
+    {
+     "name": "has_1264",
+     "line": 446,
+     "doc": "True si la topologia lleva el flag LENNARD_JONES_CCOEF, o sea si tiene"
+    },
+    {
+     "name": "prmtop_stamp",
+     "line": 461,
+     "doc": "Devuelve el sello 'DATE = MM/DD/YY HH:MM:SS' de la cabecera del prmtop, que"
+    },
+    {
+     "name": "prmtop_natom",
+     "line": 476,
+     "doc": "Numero de atomos leido del bloque POINTERS del prmtop."
+    }
+   ],
+   "imports": [],
+   "stages_written": []
+  },
+  "mdcryptic/amby_adapter.py": {
+   "path": "mdcryptic/amby_adapter.py",
+   "doc": "Adaptador para importar proyectos desde el driver Amby de forma automatizada.",
+   "classes": [],
+   "functions": [
+    {
+     "name": "merge_trajectories",
+     "line": 14,
+     "doc": "Ensambla varios fragmentos .nc en una sola trayectoria con cpptraj."
+    },
+    {
+     "name": "_calculate_dt_ps",
+     "line": 33,
+     "doc": "Calcula el tiempo entre frames guardados en picosegundos."
+    },
+    {
+     "name": "import_from_amby",
+     "line": 44,
+     "doc": "Lee un proyecto de Amby y construye la configuración de Cryptic."
+    }
+   ],
+   "imports": [
+    "mdcryptic.interactive",
+    "mdcryptic.pdb_parser",
+    "mdcryptic.util"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/builder.py": {
+   "path": "mdcryptic/builder.py",
+   "doc": "",
+   "classes": [],
+   "functions": [
+    {
+     "name": "get_prmtop_natom",
+     "line": 10,
+     "doc": ""
+    },
+    {
+     "name": "get_pdb_natom",
+     "line": 24,
+     "doc": ""
+    },
+    {
+     "name": "parse_amber_in",
+     "line": 35,
+     "doc": ""
+    },
+    {
+     "name": "run_wizard",
+     "line": 52,
+     "doc": "Asistente interactivo. Escribe el YAML él mismo (con ruamel, para conservar"
+    }
+   ],
+   "imports": [
+    "mdcryptic.interactive",
+    "mdcryptic.pdb_parser",
+    "mdcryptic.util"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/config.py": {
+   "path": "mdcryptic/config.py",
+   "doc": "Carga, validacion y normalizacion del YAML de configuracion.",
+   "classes": [
+    {
+     "name": "ConfigError",
+     "line": 29,
+     "doc": "Configuracion invalida. El mensaje va dirigido a quien edita el YAML."
+    },
+    {
+     "name": "Segment",
+     "line": 69,
+     "doc": "Un tramo de trayectoria continua, tal como lo escribio pmemd."
+    },
+    {
+     "name": "Arm",
+     "line": 94,
+     "doc": "Un brazo del estudio comparativo: una trayectoria logica de N tramos."
+    },
+    {
+     "name": "Config",
+     "line": 118,
+     "doc": "Configuracion validada y normalizada."
+    }
+   ],
+   "functions": [
+    {
+     "name": "load",
+     "line": 504,
+     "doc": "Carga un YAML de configuracion y lo valida."
+    }
+   ],
+   "imports": [
+    ".",
+    ".util"
+   ],
+   "stages_written": [
+    "08_pockets"
+   ]
+  },
+  "mdcryptic/convergence.py": {
+   "path": "mdcryptic/convergence.py",
+   "doc": "Convergencia: convertir \"no ha convergido\" en numeros con umbral.",
+   "classes": [
+    {
+     "name": "ConvergenceResult",
+     "line": 132,
+     "doc": ""
+    },
+    {
+     "name": "Convergence",
+     "line": 146,
+     "doc": ""
+    }
+   ],
+   "functions": [
+    {
+     "name": "cosine_content",
+     "line": 46,
+     "doc": "Contenido cosenoidal del modo k de una proyeccion de PCA (Hess 2000)."
+    },
+    {
+     "name": "kl_divergence_2d",
+     "line": 70,
+     "doc": "Divergencia de Jeffreys (KL simetrizada) entre dos muestras 2D."
+    },
+    {
+     "name": "kl_halves_vs_null",
+     "line": 100,
+     "doc": "Compara la KL entre las dos MITADES TEMPORALES con la KL entre dos mitades"
+    }
+   ],
+   "imports": [
+    ".config",
+    ".util"
+   ],
+   "stages_written": [
+    "07_convergence"
+   ]
+  },
+  "mdcryptic/discard.py": {
+   "path": "mdcryptic/discard.py",
+   "doc": "Decision sobre que ventana inicial descartar de cada brazo.",
+   "classes": [
+    {
+     "name": "DiscardProposal",
+     "line": 39,
+     "doc": ""
+    },
+    {
+     "name": "DiscardDecider",
+     "line": 55,
+     "doc": ""
+    }
+   ],
+   "functions": [],
+   "imports": [
+    ".config",
+    ".interactive",
+    ".util"
+   ],
+   "stages_written": [
+    "01_provenance"
+   ]
+  },
+  "mdcryptic/dynamics.py": {
+   "path": "mdcryptic/dynamics.py",
+   "doc": "Dinamica global: PCA, matriz de correlacion cruzada (DCCM) y clustering.",
+   "classes": [
+    {
+     "name": "PCAResult",
+     "line": 45,
+     "doc": ""
+    },
+    {
+     "name": "GlobalDynamics",
+     "line": 68,
+     "doc": ""
+    },
+    {
+     "name": "Clustering",
+     "line": 397,
+     "doc": ""
+    }
+   ],
+   "functions": [
+    {
+     "name": "_grid_cells",
+     "line": 370,
+     "doc": ""
+    },
+    {
+     "name": "_region_overlap_2d",
+     "line": 378,
+     "doc": ""
+    },
+    {
+     "name": "_only_frac",
+     "line": 386,
+     "doc": ""
+    }
+   ],
+   "imports": [
+    ".config",
+    ".util"
+   ],
+   "stages_written": [
+    "05_global_dynamics",
+    "06_clustering"
+   ]
+  },
+  "mdcryptic/figures.py": {
+   "path": "mdcryptic/figures.py",
+   "doc": "Figuras.",
+   "classes": [
+    {
+     "name": "Figures",
+     "line": 34,
+     "doc": "Genera todas las figuras. Cada metodo devuelve la ruta o None."
+    }
+   ],
+   "functions": [
+    {
+     "name": "_mask_residues",
+     "line": 1735,
+     "doc": "Residuos de una mascara del tipo ':10-17,30-40'."
+    }
+   ],
+   "imports": [
+    ".",
+    ".pockets.export",
+    ".util"
+   ],
+   "stages_written": [
+    "03_quality_control",
+    "10_figures"
+   ]
+  },
+  "mdcryptic/gamd.py": {
+   "path": "mdcryptic/gamd.py",
+   "doc": "Control de calidad del boost de GaMD y reponderacion.",
+   "classes": [
+    {
+     "name": "BoostStats",
+     "line": 82,
+     "doc": "Estadistica del boost de un brazo GaMD, ya restringida a su ventana valida."
+    },
+    {
+     "name": "GamdQC",
+     "line": 115,
+     "doc": "Estadistica y controles del boost."
+    },
+    {
+     "name": "PMF1D",
+     "line": 334,
+     "doc": ""
+    },
+    {
+     "name": "PMF2D",
+     "line": 359,
+     "doc": ""
+    },
+    {
+     "name": "Reweighter",
+     "line": 376,
+     "doc": "Reponderacion de observables de un brazo GaMD."
+    }
+   ],
+   "functions": [
+    {
+     "name": "anharmonicity",
+     "line": 60,
+     "doc": "Anarmonicidad gamma de una distribucion, en nats."
+    },
+    {
+     "name": "_zero_min",
+     "line": 293,
+     "doc": "Desplaza un PMF para que su minimo sea 0, tolerando que sea todo NaN."
+    },
+    {
+     "name": "_log_weights",
+     "line": 307,
+     "doc": "log del peso de cada frame, sin normalizar."
+    }
+   ],
+   "imports": [
+    ".config",
+    ".util"
+   ],
+   "stages_written": [
+    "04_gamd_qc"
+   ]
+  },
+  "mdcryptic/graphify.py": {
+   "path": "mdcryptic/graphify.py",
+   "doc": "graphify: el grafo del PROYECTO, para humanos y para agentes de IA.",
+   "classes": [],
+   "functions": [
+    {
+     "name": "_strip_accents",
+     "line": 93,
+     "doc": ""
+    },
+    {
+     "name": "_tokens",
+     "line": 98,
+     "doc": ""
+    },
+    {
+     "name": "_first_doc_line",
+     "line": 102,
+     "doc": ""
+    },
+    {
+     "name": "scan_module",
+     "line": 111,
+     "doc": "Nodo de módulo: docstring, clases, funciones e imports internos (AST)."
+    },
+    {
+     "name": "build_graph",
+     "line": 142,
+     "doc": "Construye el grafo completo del proyecto (solo lectura)."
+    },
+    {
+     "name": "query",
+     "line": 191,
+     "doc": "Enruta una consulta: devuelve los nodos mas relevantes, con punteros."
+    },
+    {
+     "name": "render_markdown",
+     "line": 244,
+     "doc": ""
+    },
+    {
+     "name": "main",
+     "line": 275,
+     "doc": ""
+    }
+   ],
+   "imports": [
+    ".layout"
+   ],
+   "stages_written": [
+    "10_figures"
+   ]
+  },
+  "mdcryptic/interactive.py": {
+   "path": "mdcryptic/interactive.py",
+   "doc": "Ventanas de decision en el terminal usando Rich.",
+   "classes": [
+    {
+     "name": "Interaction",
+     "line": 21,
+     "doc": ""
+    },
+    {
+     "name": "ProgressReporter",
+     "line": 233,
+     "doc": ""
+    }
+   ],
+   "functions": [],
+   "imports": [
+    ".util",
+    "mdcryptic.state"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/layout.py": {
+   "path": "mdcryptic/layout.py",
+   "doc": "Layout del arbol de resultados: UNICA fuente de verdad de donde vive cada etapa.",
+   "classes": [],
+   "functions": [
+    {
+     "name": "stage_dir",
+     "line": 56,
+     "doc": "Ruta CANONICA (layout nuevo) de una etapa. Para escribir, siempre esta."
+    },
+    {
+     "name": "locate_stage",
+     "line": 66,
+     "doc": "Ruta de una etapa para LEER: devuelve la del layout nuevo si existe, si no"
+    },
+    {
+     "name": "rel_between",
+     "line": 83,
+     "doc": "Prefijo relativo para enlazar `stage_to` desde un fichero que vive DENTRO"
+    }
+   ],
+   "imports": [],
+   "stages_written": [
+    "01_provenance",
+    "02_preprocessing",
+    "03_quality_control",
+    "04_gamd_qc",
+    "05_global_dynamics",
+    "06_clustering",
+    "07_convergence",
+    "08_pockets",
+    "09_pocket_dynamics",
+    "10_figures",
+    "11_reweighting",
+    "12_reports",
+    "13_tables",
+    "14_representatives"
+   ]
+  },
+  "mdcryptic/pdb_parser.py": {
+   "path": "mdcryptic/pdb_parser.py",
+   "doc": "",
+   "classes": [],
+   "functions": [
+    {
+     "name": "parse_pdb_for_masks",
+     "line": 18,
+     "doc": "Lee un PDB, agrupa los residuos contiguos y clasifica en Proteína, Ligando, Metal, y Solventes (ignorados)."
+    }
+   ],
+   "imports": [],
+   "stages_written": []
+  },
+  "mdcryptic/pocket_dynamics.py": {
+   "path": "mdcryptic/pocket_dynamics.py",
+   "doc": "Dinamica de los bolsillos DETECTADOS.",
+   "classes": [
+    {
+     "name": "OpeningCoord",
+     "line": 57,
+     "doc": ""
+    },
+    {
+     "name": "SiteGeometry",
+     "line": 68,
+     "doc": "Geometria de apertura de un sitio GLOBAL."
+    },
+    {
+     "name": "PocketDynamics",
+     "line": 87,
+     "doc": ""
+    }
+   ],
+   "functions": [],
+   "imports": [
+    ".util"
+   ],
+   "stages_written": [
+    "09_pocket_dynamics"
+   ]
+  },
+  "mdcryptic/pockets/__init__.py": {
+   "path": "mdcryptic/pockets/__init__.py",
+   "doc": "Deteccion de bolsillos cripticos sin sesgo previo.",
+   "classes": [],
+   "functions": [],
+   "imports": [
+    ".base",
+    ".consensus"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/pockets/anatomy.py": {
+   "path": "mdcryptic/pockets/anatomy.py",
+   "doc": "Anotacion anatomica DIFUSA de los bolsillos detectados.",
+   "classes": [
+    {
+     "name": "RefPocket",
+     "line": 89,
+     "doc": "Un bolsillo de referencia anatomico, en numeracion canonica."
+    },
+    {
+     "name": "Annotation",
+     "line": 122,
+     "doc": "Resultado de anotar UN bolsillo contra todas las referencias."
+    }
+   ],
+   "functions": [
+    {
+     "name": "overlap_coefficient",
+     "line": 56,
+     "doc": "Szymkiewicz-Simpson: |A ∩ B| / min(|A|, |B|). 0 si alguno es vacio."
+    },
+    {
+     "name": "jaccard",
+     "line": 63,
+     "doc": ""
+    },
+    {
+     "name": "parse_residue_spec",
+     "line": 69,
+     "doc": "Acepta lista de ints o string '10-18,28-34,95' (rangos inclusivos)."
+    },
+    {
+     "name": "load_reference_pockets",
+     "line": 97,
+     "doc": "Carga `config/anatomies/<family>_pockets.yaml` (u `override`). Devuelve {}"
+    },
+    {
+     "name": "annotate",
+     "line": 145,
+     "doc": "Anota un revestimiento (resids CANONICOS) contra las referencias."
+    },
+    {
+     "name": "_get",
+     "line": 198,
+     "doc": "Accesor que funciona igual sobre GlobalSite y sobre su dict del JSON."
+    },
+    {
+     "name": "_max_persistence",
+     "line": 205,
+     "doc": ""
+    },
+    {
+     "name": "_n_methods",
+     "line": 214,
+     "doc": ""
+    },
+    {
+     "name": "_is_orthosteric",
+     "line": 219,
+     "doc": ""
+    },
+    {
+     "name": "select_highlights",
+     "line": 228,
+     "doc": "REGLA UNICA de seleccion de bolsillos destacados."
+    }
+   ],
+   "imports": [],
+   "stages_written": []
+  },
+  "mdcryptic/pockets/base.py": {
+   "path": "mdcryptic/pockets/base.py",
+   "doc": "Estructuras y utilidades comunes a los cuatro detectores.",
+   "classes": [
+    {
+     "name": "Cavity",
+     "line": 13,
+     "doc": "Una cavidad detectada en un frame concreto."
+    },
+    {
+     "name": "DetectionResult",
+     "line": 38,
+     "doc": "Todo lo que devuelve un detector sobre un brazo."
+    },
+    {
+     "name": "FrameSampler",
+     "line": 56,
+     "doc": "Elige que frames van a cada detector."
+    }
+   ],
+   "functions": [
+    {
+     "name": "write_reference_pdb",
+     "line": 86,
+     "doc": "Escribe un PDB de un frame concreto, que sirve de topologia a fpocket."
+    },
+    {
+     "name": "write_subset_traj",
+     "line": 99,
+     "doc": "Extrae una submuestra de frames a una trayectoria nueva, ya recortada a"
+    },
+    {
+     "name": "write_frame_pdbs",
+     "line": 143,
+     "doc": "Escribe un PDB por frame en `outdir`, numerados frame_00001.pdb, ..."
+    },
+    {
+     "name": "residues_within",
+     "line": 168,
+     "doc": "Residuos con algun atomo a menos de `cutoff` de un punto."
+    },
+    {
+     "name": "cluster_points",
+     "line": 175,
+     "doc": "Agrupa puntos en cavidades por densidad (DBSCAN si esta sklearn, si no una"
+    }
+   ],
+   "imports": [
+    ".util"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/pockets/canonical.py": {
+   "path": "mdcryptic/pockets/canonical.py",
+   "doc": "Numeracion canonica de residuos por alineamiento de secuencia.",
+   "classes": [
+    {
+     "name": "CanonicalMap",
+     "line": 135,
+     "doc": "Mapa {resid_topologia -> resid_canonico} y su diagnostico."
+    }
+   ],
+   "functions": [
+    {
+     "name": "protein_sequence",
+     "line": 62,
+     "doc": "Secuencia 1-letra de la topologia y, en paralelo, el resid de cada letra."
+    },
+    {
+     "name": "align_semiglobal",
+     "line": 83,
+     "doc": "Needleman-Wunsch con huecos terminales GRATIS (alineamiento semiglobal)."
+    },
+    {
+     "name": "build_canonical_map",
+     "line": 170,
+     "doc": "Construye el mapa resid_topologia -> resid_canonico para una topologia."
+    }
+   ],
+   "imports": [],
+   "stages_written": []
+  },
+  "mdcryptic/pockets/consensus.py": {
+   "path": "mdcryptic/pockets/consensus.py",
+   "doc": "Consenso entre detectores.",
+   "classes": [
+    {
+     "name": "Site",
+     "line": 137,
+     "doc": "Un sitio persistente: la agrupacion de muchas detecciones."
+    },
+    {
+     "name": "Consensus",
+     "line": 216,
+     "doc": ""
+    }
+   ],
+   "functions": [
+    {
+     "name": "jaccard",
+     "line": 60,
+     "doc": ""
+    },
+    {
+     "name": "merge_two_sites",
+     "line": 66,
+     "doc": "Fusion POST-HOC de dos sitios casi identicos (dedup por Jaccard alto)."
+    },
+    {
+     "name": "dedupe_sites",
+     "line": 104,
+     "doc": "Funde sitios cuyo revestimiento nuclear tiene Jaccard >= `jthr`."
+    }
+   ],
+   "imports": [
+    ".base",
+    ".util"
+   ],
+   "stages_written": [
+    "08_pockets"
+   ]
+  },
+  "mdcryptic/pockets/crossarm.py": {
+   "path": "mdcryptic/pockets/crossarm.py",
+   "doc": "Identidad de los sitios ENTRE BRAZOS.",
+   "classes": [
+    {
+     "name": "GlobalSite",
+     "line": 57,
+     "doc": "Un bolsillo seguido a traves de los brazos."
+    },
+    {
+     "name": "CrossArm",
+     "line": 164,
+     "doc": "Empareja los sitios de todos los brazos y describe lo que cambia."
+    }
+   ],
+   "functions": [],
+   "imports": [
+    ".anatomy",
+    ".consensus",
+    ".util"
+   ],
+   "stages_written": [
+    "08_pockets"
+   ]
+  },
+  "mdcryptic/pockets/detect.py": {
+   "path": "mdcryptic/pockets/detect.py",
+   "doc": "Orquestador de alto nivel: corre los metodos elegidos sobre todos los brazos.",
+   "classes": [
+    {
+     "name": "PocketDetection",
+     "line": 16,
+     "doc": ""
+    }
+   ],
+   "functions": [],
+   "imports": [
+    ".base",
+    ".runner",
+    ".util"
+   ],
+   "stages_written": [
+    "08_pockets"
+   ]
+  },
+  "mdcryptic/pockets/export.py": {
+   "path": "mdcryptic/pockets/export.py",
+   "doc": "Datos CRUDOS de cada detector, uno por uno, sin pasar por el consenso.",
+   "classes": [
+    {
+     "name": "DetectorExport",
+     "line": 155,
+     "doc": "Vuelca la salida de cada detector por separado, con su documentacion."
+    }
+   ],
+   "functions": [],
+   "imports": [
+    ".util"
+   ],
+   "stages_written": [
+    "08_pockets"
+   ]
+  },
+  "mdcryptic/pockets/grid.py": {
+   "path": "mdcryptic/pockets/grid.py",
+   "doc": "Detector geometrico de cavidades por rejilla de sondas.",
+   "classes": [],
+   "functions": [
+    {
+     "name": "vdw_radii",
+     "line": 43,
+     "doc": ""
+    },
+    {
+     "name": "detect_frame",
+     "line": 47,
+     "doc": "Cavidades de un frame. Devuelve dicts; el envoltorio los pasa a `Cavity`."
+    }
+   ],
+   "imports": [
+    ".base"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/pockets/runner.py": {
+   "path": "mdcryptic/pockets/runner.py",
+   "doc": "Orquestador de los detectores: prepara las submuestras, lanza cada metodo y",
+   "classes": [],
+   "functions": [
+    {
+     "name": "load_frames",
+     "line": 37,
+     "doc": "Devuelve (coords[n_frames, n_atoms, 3], elements, res_index, res_names)."
+    },
+    {
+     "name": "_worker_grid",
+     "line": 64,
+     "doc": ""
+    },
+    {
+     "name": "_worker_voronoi",
+     "line": 71,
+     "doc": ""
+    },
+    {
+     "name": "run_internal_detector",
+     "line": 79,
+     "doc": ""
+    },
+    {
+     "name": "run_mdpocket",
+     "line": 119,
+     "doc": "Ejecuta mdpocket en modo exploracion sobre el ensemble."
+    },
+    {
+     "name": "_find_dx",
+     "line": 234,
+     "doc": ""
+    },
+    {
+     "name": "read_dx",
+     "line": 239,
+     "doc": "Lee un fichero OpenDX de rejilla regular. Devuelve (puntos, valores, paso)."
+    },
+    {
+     "name": "run_pocketminer",
+     "line": 314,
+     "doc": "Escribe un PDB por frame muestreado, lanza la red en su propio entorno y"
+    }
+   ],
+   "imports": [
+    ".base",
+    ".grid",
+    ".interactive",
+    ".traj",
+    ".util",
+    ".voronoi"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/pockets/voronoi.py": {
+   "path": "mdcryptic/pockets/voronoi.py",
+   "doc": "Detector de huecos por teselacion de Delaunay.",
+   "classes": [],
+   "functions": [
+    {
+     "name": "detect_frame",
+     "line": 28,
+     "doc": "Los valores por defecto de min_sphere y max_sphere (3.0 y 6.2 A) son los"
+    }
+   ],
+   "imports": [
+    ".base",
+    ".grid"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/preflight.py": {
+   "path": "mdcryptic/preflight.py",
+   "doc": "Preflight: verificar TODO antes de gastar tiempo de calculo.",
+   "classes": [
+    {
+     "name": "Check",
+     "line": 44,
+     "doc": "Un requisito comprobado."
+    },
+    {
+     "name": "CostEstimate",
+     "line": 61,
+     "doc": "Estimacion de coste de una etapa."
+    },
+    {
+     "name": "Preflight",
+     "line": 70,
+     "doc": "Comprueba requisitos y estima coste. No modifica nada."
+    }
+   ],
+   "functions": [
+    {
+     "name": "_conda_bins",
+     "line": 32,
+     "doc": ""
+    }
+   ],
+   "imports": [
+    ".amberout",
+    ".config",
+    ".util"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/preprocess.py": {
+   "path": "mdcryptic/preprocess.py",
+   "doc": "Concatenacion y preparacion de las trayectorias.",
+   "classes": [
+    {
+     "name": "ArmData",
+     "line": 40,
+     "doc": "Rutas y ejes de tiempo de un brazo ya preprocesado."
+    },
+    {
+     "name": "Preprocessor",
+     "line": 71,
+     "doc": "Genera las trayectorias derivadas. Reanudable: no repite lo ya hecho."
+    }
+   ],
+   "functions": [],
+   "imports": [
+    ".amberout",
+    ".config",
+    ".util"
+   ],
+   "stages_written": [
+    "02_preprocessing"
+   ]
+  },
+  "mdcryptic/provenance.py": {
+   "path": "mdcryptic/provenance.py",
+   "doc": "Reconstruccion de la procedencia de las trayectorias y deteccion de",
+   "classes": [
+    {
+     "name": "SegmentInfo",
+     "line": 39,
+     "doc": "Lo que se sabe de un tramo despues de leer sus ficheros."
+    },
+    {
+     "name": "ArmInfo",
+     "line": 62,
+     "doc": "Lo que se sabe de un brazo completo."
+    },
+    {
+     "name": "Provenance",
+     "line": 110,
+     "doc": "Lee, reconstruye y compara. Deja todo en `self.arms` y en `findings`."
+    }
+   ],
+   "functions": [],
+   "imports": [
+    ".amberout",
+    ".config",
+    ".util"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/qc.py": {
+   "path": "mdcryptic/qc.py",
+   "doc": "Controles de calidad.",
+   "classes": [
+    {
+     "name": "ThermoQC",
+     "line": 123,
+     "doc": "QC termodinamico a partir de los md.out."
+    },
+    {
+     "name": "StructuralQC",
+     "line": 289,
+     "doc": "Genera y lee las observables geometricas basicas via cpptraj."
+    },
+    {
+     "name": "MetalSiteQC",
+     "line": 565,
+     "doc": "Coordinacion del cation a lo largo del tiempo."
+    },
+    {
+     "name": "HydrationQC",
+     "line": 744,
+     "doc": "Aguas en las cavidades detectadas y en la capa de solvatacion."
+    },
+    {
+     "name": "Representatives",
+     "line": 915,
+     "doc": "Extrae los PDB que hay que mirar a ojo."
+    }
+   ],
+   "functions": [
+    {
+     "name": "parse_energy_series",
+     "line": 52,
+     "doc": "Extrae las series temporales de energia de un md.out."
+    }
+   ],
+   "imports": [
+    ".config",
+    ".util"
+   ],
+   "stages_written": [
+    "03_quality_control",
+    "14_representatives"
+   ]
+  },
+  "mdcryptic/render.py": {
+   "path": "mdcryptic/render.py",
+   "doc": "Renderizado estructural con PyMOL.",
+   "classes": [
+    {
+     "name": "PyMolRenderer",
+     "line": 62,
+     "doc": "Renders de estructura. Devuelve rutas de PNG."
+    }
+   ],
+   "functions": [
+    {
+     "name": "_tag",
+     "line": 412,
+     "doc": "Nombre de seleccion de un sitio: su etiqueta GLOBAL si la tiene."
+    },
+    {
+     "name": "_resname",
+     "line": 426,
+     "doc": "Nombre de residuo de una mascara ':GDP' o ':169' -> None si es numerica."
+    },
+    {
+     "name": "_pymol_sel",
+     "line": 434,
+     "doc": "Mascara de Amber -> seleccion de PyMOL, por NOMBRE o por NUMERO."
+    },
+    {
+     "name": "_mask_resi",
+     "line": 455,
+     "doc": "Convierte ':10-17,30-40' a la sintaxis de PyMOL '10-17+30-40'."
+    }
+   ],
+   "imports": [
+    ".",
+    ".util"
+   ],
+   "stages_written": [
+    "10_figures",
+    "14_representatives"
+   ]
+  },
+  "mdcryptic/reports.py": {
+   "path": "mdcryptic/reports.py",
+   "doc": "Generacion de los informes.",
+   "classes": [
+    {
+     "name": "Reports",
+     "line": 110,
+     "doc": ""
+    }
+   ],
+   "functions": [
+    {
+     "name": "_md_table",
+     "line": 63,
+     "doc": ""
+    },
+    {
+     "name": "_fig_number",
+     "line": 73,
+     "doc": "Numero de figura a partir del nombre del fichero."
+    },
+    {
+     "name": "_fig",
+     "line": 91,
+     "doc": ""
+    }
+   ],
+   "imports": [
+    ".pockets.anatomy",
+    ".util",
+    ".visualization"
+   ],
+   "stages_written": [
+    "12_reports",
+    "14_representatives"
+   ]
+  },
+  "mdcryptic/state.py": {
+   "path": "mdcryptic/state.py",
+   "doc": "",
+   "classes": [
+    {
+     "name": "PipelineState",
+     "line": 30,
+     "doc": ""
+    },
+    {
+     "name": "StateTracker",
+     "line": 37,
+     "doc": ""
+    }
+   ],
+   "functions": [],
+   "imports": [],
+   "stages_written": []
+  },
+  "mdcryptic/style.py": {
+   "path": "mdcryptic/style.py",
+   "doc": "Estilo comun de todas las figuras.",
+   "classes": [
+    {
+     "name": "ArmStyle",
+     "line": 114,
+     "doc": ""
+    },
+    {
+     "name": "Timeline",
+     "line": 125,
+     "doc": "Eje de presentacion cronologico."
+    }
+   ],
+   "functions": [
+    {
+     "name": "setup",
+     "line": 68,
+     "doc": ""
+    },
+    {
+     "name": "lighten",
+     "line": 82,
+     "doc": "Aclara un color mezclandolo con blanco. f=0 devuelve el original."
+    },
+    {
+     "name": "arm_kind",
+     "line": 92,
+     "doc": "Tipo EFECTIVO de un brazo: 'gamd' si sus frames llevan boost, 'cmd' si no."
+    },
+    {
+     "name": "smooth",
+     "line": 244,
+     "doc": "Media movil con ventana proporcional a la longitud de la serie."
+    },
+    {
+     "name": "trace",
+     "line": 253,
+     "doc": "Serie temporal al estilo de MD_POCKET_ANALYSIS: el dato crudo fino y"
+    },
+    {
+     "name": "side_hist",
+     "line": 274,
+     "doc": "Histograma horizontal lateral, un color por brazo, con la caja de medias."
+    },
+    {
+     "name": "percentile_box",
+     "line": 310,
+     "doc": "Tabla monoespaciada de percentiles. Sustituye a una leyenda cargada."
+    },
+    {
+     "name": "shade_regions",
+     "line": 325,
+     "doc": "Sombrea las regiones funcionales del config sobre un eje de residuos."
+    },
+    {
+     "name": "panel_title",
+     "line": 341,
+     "doc": "Titulo de panel. `pad` sube el titulo para dejar sitio a las etiquetas de"
+    },
+    {
+     "name": "headroom",
+     "line": 352,
+     "doc": "Deja espacio arriba para etiquetas y leyendas, para que no pisen datos."
+    },
+    {
+     "name": "_above",
+     "line": 358,
+     "doc": "Coordenada Y en unidades de figura que queda `inches` por encima del borde."
+    },
+    {
+     "name": "fig_legend",
+     "line": 371,
+     "doc": "Leyenda de figura, SIEMPRE fuera del area de ejes."
+    },
+    {
+     "name": "suptitle",
+     "line": 379,
+     "doc": ""
+    }
+   ],
+   "imports": [],
+   "stages_written": []
+  },
+  "mdcryptic/telegram_bot.py": {
+   "path": "mdcryptic/telegram_bot.py",
+   "doc": "",
+   "classes": [
+    {
+     "name": "TelegramInteraction",
+     "line": 35,
+     "doc": ""
+    }
+   ],
+   "functions": [
+    {
+     "name": "load_telegram_credentials",
+     "line": 17,
+     "doc": ""
+    },
+    {
+     "name": "save_telegram_credentials",
+     "line": 27,
+     "doc": ""
+    }
+   ],
+   "imports": [
+    "mdcryptic.interactive",
+    "mdcryptic.state"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/traj.py": {
+   "path": "mdcryptic/traj.py",
+   "doc": "Lectura de topologias prmtop y trayectorias NetCDF de Amber, sin dependencias",
+   "classes": [
+    {
+     "name": "Topology",
+     "line": 32,
+     "doc": "Lo minimo de un prmtop que necesitan los detectores."
+    }
+   ],
+   "functions": [
+    {
+     "name": "_read_flag_block",
+     "line": 58,
+     "doc": "Devuelve (formato, lista de tokens) de un %FLAG del prmtop."
+    },
+    {
+     "name": "read_prmtop",
+     "line": 90,
+     "doc": "Lee los bloques del prmtop que hacen falta. No interpreta parametros."
+    },
+    {
+     "name": "read_netcdf",
+     "line": 136,
+     "doc": "Lee coordenadas de una trayectoria NetCDF de Amber."
+    },
+    {
+     "name": "n_frames_netcdf",
+     "line": 163,
+     "doc": ""
+    },
+    {
+     "name": "load",
+     "line": 169,
+     "doc": "Carga topologia y coordenadas juntas, comprobando que casan."
+    },
+    {
+     "name": "write_pdb",
+     "line": 189,
+     "doc": "PDB minimo de un frame. Suficiente para fpocket y para inspeccion visual."
+    }
+   ],
+   "imports": [],
+   "stages_written": []
+  },
+  "mdcryptic/util.py": {
+   "path": "mdcryptic/util.py",
+   "doc": "Utilidades transversales: logging, ejecucion de procesos, envoltorio de cpptraj",
+   "classes": [
+    {
+     "name": "Log",
+     "line": 129,
+     "doc": "Logger minimo con eco a fichero. Nivel unico, prefijos por tipo."
+    },
+    {
+     "name": "Finding",
+     "line": 182,
+     "doc": "Un hecho detectado sobre los datos, con su evidencia."
+    },
+    {
+     "name": "Findings",
+     "line": 208,
+     "doc": "Registro acumulativo de hallazgos. Se serializa a JSON y a Markdown."
+    },
+    {
+     "name": "ToolError",
+     "line": 312,
+     "doc": "Un binario externo fallo. Lleva la salida para poder explicar por que."
+    },
+    {
+     "name": "Cpptraj",
+     "line": 357,
+     "doc": "Envoltorio de cpptraj. Escribe el script de entrada a disco antes de"
+    },
+    {
+     "name": "Timer",
+     "line": 523,
+     "doc": "Cronometro de contexto. `with Timer() as t: ...` -> t.elapsed."
+    }
+   ],
+   "functions": [
+    {
+     "name": "_c",
+     "line": 31,
+     "doc": ""
+    },
+    {
+     "name": "rule",
+     "line": 48,
+     "doc": "Linea horizontal con titulo opcional."
+    },
+    {
+     "name": "para",
+     "line": 63,
+     "doc": "Reflowea un parrafo al ancho del terminal."
+    },
+    {
+     "name": "table",
+     "line": 78,
+     "doc": "Tabla de texto monoespaciada. align es una cadena tipo 'lrr'."
+    },
+    {
+     "name": "human_bytes",
+     "line": 109,
+     "doc": ""
+    },
+    {
+     "name": "human_time",
+     "line": 117,
+     "doc": ""
+    },
+    {
+     "name": "run",
+     "line": 324,
+     "doc": "Ejecuta un comando capturando salida. Lanza ToolError con la cola del log."
+    },
+    {
+     "name": "which",
+     "line": 341,
+     "doc": "Busca un binario en el PATH y luego en directorios adicionales."
+    },
+    {
+     "name": "ensure_dir",
+     "line": 457,
+     "doc": ""
+    },
+    {
+     "name": "write_json",
+     "line": 463,
+     "doc": ""
+    },
+    {
+     "name": "read_json",
+     "line": 489,
+     "doc": ""
+    },
+    {
+     "name": "free_ram_gb",
+     "line": 493,
+     "doc": ""
+    },
+    {
+     "name": "free_disk_gb",
+     "line": 508,
+     "doc": ""
+    },
+    {
+     "name": "total_ram_gb",
+     "line": 513,
+     "doc": ""
+    }
+   ],
+   "imports": [
+    "mdcryptic.state"
+   ],
+   "stages_written": []
+  },
+  "mdcryptic/visualization.py": {
+   "path": "mdcryptic/visualization.py",
+   "doc": "Generacion de scripts interactivos de visualizacion para PyMOL (.pml) y ChimeraX (.cxc).",
+   "classes": [],
+   "functions": [
+    {
+     "name": "get_region_name",
+     "line": 56,
+     "doc": "Clasificacion anatomica difusa del sitio; heuristica solo como fallback."
+    },
+    {
+     "name": "inverse_canon_ranges",
+     "line": 87,
+     "doc": "Traduce rangos canonicos a numeracion de TOPOLOGIA usando canonical_map.json."
+    },
+    {
+     "name": "detect_anatomy",
+     "line": 120,
+     "doc": "Numeracion real y residuo mutado: mapa canonico si existe; si no, inspeccion de reference.pdb."
+    },
+    {
+     "name": "get_context_ranges",
+     "line": 175,
+     "doc": "Expande los residuos core agregando +-window residuos contiguos en la secuencia."
+    },
+    {
+     "name": "build_pymol_script",
+     "line": 192,
+     "doc": ""
+    },
+    {
+     "name": "build_chimerax_script",
+     "line": 424,
+     "doc": ""
+    },
+    {
+     "name": "generate_system_visualization_scripts",
+     "line": 593,
+     "doc": "Genera los 4 scripts de visualizacion (.pml y .cxc) para un sistema."
+    }
+   ],
+   "imports": [
+    ".layout",
+    ".pockets.anatomy"
+   ],
+   "stages_written": [
+    "08_pockets",
+    "14_representatives"
+   ]
+  },
+  "driver.py": {
+   "path": "driver.py",
+   "doc": "MD_CRYPTIC_ANALYSIS — driver.",
+   "classes": [],
+   "functions": [
+    {
+     "name": "parse_args",
+     "line": 69,
+     "doc": ""
+    },
+    {
+     "name": "die",
+     "line": 100,
+     "doc": ""
+    },
+    {
+     "name": "main",
+     "line": 107,
+     "doc": ""
+    },
+    {
+     "name": "run_pipeline",
+     "line": 500,
+     "doc": ""
+    },
+    {
+     "name": "_reweight",
+     "line": 815,
+     "doc": "PMF de las observables disponibles, reponderando los brazos GaMD."
+    },
+    {
+     "name": "_canonical_and_refs",
+     "line": 893,
+     "doc": "Mapa canónico de residuos + bolsillos de referencia anatómicos."
+    },
+    {
+     "name": "_tables",
+     "line": 956,
+     "doc": "Tablas en CSV y Markdown, para pegar directamente en un manuscrito."
+    }
+   ],
+   "imports": [
+    "mdcryptic",
+    "mdcryptic.amby_adapter",
+    "mdcryptic.builder",
+    "mdcryptic.config",
+    "mdcryptic.convergence",
+    "mdcryptic.discard",
+    "mdcryptic.dynamics",
+    "mdcryptic.figures",
+    "mdcryptic.gamd",
+    "mdcryptic.interactive",
+    "mdcryptic.pocket_dynamics",
+    "mdcryptic.pockets.anatomy",
+    "mdcryptic.pockets.canonical",
+    "mdcryptic.pockets.consensus",
+    "mdcryptic.pockets.crossarm",
+    "mdcryptic.pockets.detect",
+    "mdcryptic.pockets.export",
+    "mdcryptic.preflight",
+    "mdcryptic.preprocess",
+    "mdcryptic.provenance",
+    "mdcryptic.qc",
+    "mdcryptic.render",
+    "mdcryptic.reports",
+    "mdcryptic.state",
+    "mdcryptic.telegram_bot",
+    "mdcryptic.traj",
+    "mdcryptic.util"
+   ],
+   "stages_written": [
+    "01_provenance",
+    "08_pockets",
+    "10_figures",
+    "11_reweighting",
+    "12_reports",
+    "13_tables",
+    "14_representatives"
+   ]
+  },
+  "migrate_layout.py": {
+   "path": "migrate_layout.py",
+   "doc": "Migra resultados existentes al layout de dos cubos (RESULTADOS / CONTROL_CALIDAD).",
+   "classes": [],
+   "functions": [
+    {
+     "name": "looks_like_system",
+     "line": 42,
+     "doc": "Un dir de sistema tiene al menos una etapa numerada (plana o en cubo)."
+    },
+    {
+     "name": "rewrite_report_links",
+     "line": 48,
+     "doc": "`](<etapa>/...)` -> ruta relativa al .md. Antes los enlaces eran relativos"
+    },
+    {
+     "name": "migrate",
+     "line": 68,
+     "doc": ""
+    },
+    {
+     "name": "revert",
+     "line": 120,
+     "doc": ""
+    },
+    {
+     "name": "main",
+     "line": 155,
+     "doc": ""
+    }
+   ],
+   "imports": [
+    "mdcryptic.layout"
+   ],
+   "stages_written": [
+    "12_reports"
+   ]
+  },
+  "graphify.py": {
+   "path": "graphify.py",
+   "doc": "graphify — mapa consultable del proyecto, para humanos y agentes de IA.",
+   "classes": [],
+   "functions": [],
+   "imports": [
+    "mdcryptic.graphify"
+   ],
+   "stages_written": []
+  }
+ },
+ "output_stages": {
+  "01_provenance": {
+   "bucket": "CONTROL_CALIDAD",
+   "written_by": [
+    "driver.py",
+    "mdcryptic/discard.py",
+    "mdcryptic/layout.py"
+   ]
+  },
+  "02_preprocessing": {
+   "bucket": "CONTROL_CALIDAD",
+   "written_by": [
+    "mdcryptic/layout.py",
+    "mdcryptic/preprocess.py"
+   ]
+  },
+  "03_quality_control": {
+   "bucket": "CONTROL_CALIDAD",
+   "written_by": [
+    "mdcryptic/figures.py",
+    "mdcryptic/layout.py",
+    "mdcryptic/qc.py"
+   ]
+  },
+  "04_gamd_qc": {
+   "bucket": "CONTROL_CALIDAD",
+   "written_by": [
+    "mdcryptic/gamd.py",
+    "mdcryptic/layout.py"
+   ]
+  },
+  "07_convergence": {
+   "bucket": "CONTROL_CALIDAD",
+   "written_by": [
+    "mdcryptic/convergence.py",
+    "mdcryptic/layout.py"
+   ]
+  },
+  "05_global_dynamics": {
+   "bucket": "RESULTADOS",
+   "written_by": [
+    "mdcryptic/dynamics.py",
+    "mdcryptic/layout.py"
+   ]
+  },
+  "06_clustering": {
+   "bucket": "RESULTADOS",
+   "written_by": [
+    "mdcryptic/dynamics.py",
+    "mdcryptic/layout.py"
+   ]
+  },
+  "08_pockets": {
+   "bucket": "RESULTADOS",
+   "written_by": [
+    "driver.py",
+    "mdcryptic/config.py",
+    "mdcryptic/layout.py",
+    "mdcryptic/pockets/consensus.py",
+    "mdcryptic/pockets/crossarm.py",
+    "mdcryptic/pockets/detect.py",
+    "mdcryptic/pockets/export.py",
+    "mdcryptic/visualization.py"
+   ]
+  },
+  "09_pocket_dynamics": {
+   "bucket": "RESULTADOS",
+   "written_by": [
+    "mdcryptic/layout.py",
+    "mdcryptic/pocket_dynamics.py"
+   ]
+  },
+  "10_figures": {
+   "bucket": "RESULTADOS",
+   "written_by": [
+    "driver.py",
+    "mdcryptic/figures.py",
+    "mdcryptic/graphify.py",
+    "mdcryptic/layout.py",
+    "mdcryptic/render.py"
+   ]
+  },
+  "11_reweighting": {
+   "bucket": "RESULTADOS",
+   "written_by": [
+    "driver.py",
+    "mdcryptic/layout.py"
+   ]
+  },
+  "12_reports": {
+   "bucket": "RESULTADOS",
+   "written_by": [
+    "driver.py",
+    "mdcryptic/layout.py",
+    "mdcryptic/reports.py",
+    "migrate_layout.py"
+   ]
+  },
+  "13_tables": {
+   "bucket": "RESULTADOS",
+   "written_by": [
+    "driver.py",
+    "mdcryptic/layout.py"
+   ]
+  },
+  "14_representatives": {
+   "bucket": "RESULTADOS",
+   "written_by": [
+    "driver.py",
+    "mdcryptic/layout.py",
+    "mdcryptic/qc.py",
+    "mdcryptic/render.py",
+    "mdcryptic/reports.py",
+    "mdcryptic/visualization.py"
+   ]
+  }
+ },
+ "configs": {
+  "config/5UQW_G12V.yaml": {},
+  "config/anatomies/KRAS.yaml": {},
+  "config/anatomies/KRAS_pockets.yaml": {},
+  "config/template.yaml": {}
+ },
+ "docs": {
+  "wiki/00_Index.md": {
+   "title": "---"
+  },
+  "wiki/01_QC_Estructural_y_Fisico/Coordinacion_Metalica.md": {
+   "title": "---"
+  },
+  "wiki/01_QC_Estructural_y_Fisico/Hidratacion_y_Solvatacion.md": {
+   "title": "---"
+  },
+  "wiki/01_QC_Estructural_y_Fisico/QC_Termodinamico.md": {
+   "title": "---"
+  },
+  "wiki/01_QC_Estructural_y_Fisico/RMSD_y_Deriva.md": {
+   "title": "---"
+  },
+  "wiki/01_QC_Estructural_y_Fisico/RMSF_y_Fluctuacion.md": {
+   "title": "---"
+  },
+  "wiki/01_QC_Estructural_y_Fisico/Radio_de_Giro.md": {
+   "title": "---"
+  },
+  "wiki/02_GaMD_y_Reweighting/Anarmonicidad_y_Reweighting.md": {
+   "title": "---"
+  },
+  "wiki/02_GaMD_y_Reweighting/GaMD_Fundamentos_y_Boost.md": {
+   "title": "---"
+  },
+  "wiki/03_Dinamica_Global_y_Convergencia/Clustering_Conformacional.md": {
+   "title": "---"
+  },
+  "wiki/03_Dinamica_Global_y_Convergencia/DCCM_Covarianza_Cruzada.md": {
+   "title": "---"
+  },
+  "wiki/03_Dinamica_Global_y_Convergencia/Metricas_de_Convergencia.md": {
+   "title": "---"
+  },
+  "wiki/03_Dinamica_Global_y_Convergencia/PCA_Espacio_Conformacional.md": {
+   "title": "---"
+  },
+  "wiki/04_Bolsillos_Cripticos/Consenso_y_Persistencia.md": {
+   "title": "---"
+  },
+  "wiki/04_Bolsillos_Cripticos/Dinamica_de_Bolsillos.md": {
+   "title": "---"
+  },
+  "wiki/04_Bolsillos_Cripticos/Indice_de_Cripticidad.md": {
+   "title": "---"
+  },
+  "wiki/04_Bolsillos_Cripticos/Metodos_de_Deteccion.md": {
+   "title": "---"
+  },
+  "wiki/05_Metodologia_y_Herramientas/Estructura_del_Pipeline.md": {
+   "title": "---"
+  },
+  "wiki/05_Metodologia_y_Herramientas/Glosario_y_Taxonomia.md": {
+   "title": "---"
+  },
+  "wiki/05_Metodologia_y_Herramientas/Operacion_del_Driver.md": {
+   "title": "---"
+  },
+  "TUTORIAL.md": {
+   "title": "TUTORIAL — `MD_CRYPTIC_ANALYSIS`"
+  },
+  "README.md": {
+   "title": "`MD_CRYPTIC_ANALYSIS`"
+  },
+  "CHECKPOINT.md": {
+   "title": "CHECKPOINT — estado del trabajo al pausar"
+  }
+ }
+}

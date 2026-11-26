@@ -1,0 +1,26 @@
+# Bolsillos de REFERENCIA de KRAS, en numeracion CANONICA (KRAS4B M1..M188).
+#
+# Este fichero es la unica fuente de las referencias anatomicas que usa la
+# anotacion difusa de bolsillos (mdcryptic/pockets/anatomy.py). Los residuos
+# pueden darse como lista YAML o como string "10-18,28-34,95" (rangos
+# inclusivos separados por comas).
+#
+# IMPORTANTE - EDITA ESTAS LISTAS: las definiciones A-F de abajo son defaults
+# razonables construidos sobre las regiones que ya usaba el driver (Switch II /
+# alfa3, SI/II, bucle2/alfa5, surco alfa4/alfa5, alfa4, Switch I) mas los sitios
+# farmacologicos publicados (SII-P de sotorasib, SI/II de BI-2852). Si tu
+# esquema A-F de referencia es otro, reemplaza las listas: la anotacion, las
+# tablas y los informes se regeneran solos.
+#
+# `orthosteric: true` marca el sitio del nucleotido: NO se excluye de las
+# tablas, pero los highlights lo listan aparte para que no sature el ranking
+# de cripticos.
+
+GDP: ":10-18,28-34,57-60,116-120,145-147"
+Pocket A: ":58-64,66-76,95,96,99,102,103"
+Pocket B: ":5,6,7,37-41,54-56,70,71,74,75"
+Pocket C: ":21-27,148-153,165-168"
+Pocket D: ":105-110,129,136-140"
+Pocket E: ":127-135,138,139"
+Pocket F: ":30-40,52-56"
+

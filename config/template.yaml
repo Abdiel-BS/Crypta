@@ -1,0 +1,364 @@
+# =============================================================================
+#  MD_CRYPTIC_ANALYSIS - plantilla de configuracion
+# =============================================================================
+#  Copia este archivo, renombralo a <tu_sistema>.yaml y rellena los campos.
+#  El driver valida TODO esto antes de calcular nada:
+#      python driver.py --config config/<tu_sistema>.yaml --preflight
+#
+#  Regla de oro: en este archivo va TODO lo que depende del sistema molecular.
+#  Ningun script del paquete mdcryptic/ contiene numeros de residuo, rutas ni
+#  nombres de archivo. Si tienes que editar un .py para cambiar de sistema, es
+#  un bug: reportalo.
+# =============================================================================
+
+system:
+  # Identificador corto, se usa como prefijo de salidas y en los informes.
+  name: MI_SISTEMA
+  # Descripcion libre, aparece en la portada de los informes.
+  description: "Proteina X, mutante Y, con ligando Z"
+  # Temperatura de la simulacion en K. Se usa para kT en el reweighting de GaMD.
+  # DEBE coincidir con temp0 de los .in; el preflight lo verifica leyendo los md.out.
+  temperature: 300.0
+
+# -----------------------------------------------------------------------------
+#  TOPOLOGIAS
+# -----------------------------------------------------------------------------
+#  Puedes declarar varias. Cada brazo (arm) apunta a una por su clave.
+#  El preflight comprueba que todas tengan el MISMO numero y orden de atomos;
+#  si no, aborta, porque comparar trayectorias con topologias distintas exige
+#  un remapeo que este pipeline no hace en silencio.
+topologies:
+  main:
+    path: /ruta/absoluta/sistema_solv.prmtop
+    note: "topologia de produccion"
+
+# -----------------------------------------------------------------------------
+#  MASCARAS  (sintaxis de mascaras de Amber / cpptraj)
+# -----------------------------------------------------------------------------
+#  El preflight las resuelve contra la topologia e imprime cuantos atomos y
+#  residuos selecciona cada una. Una mascara que seleccione 0 atomos aborta.
+masks:
+  protein:   ":1-168"          # dominio/cadena a analizar
+  ca:        ":1-168@CA"       # se deriva de protein si lo dejas en null
+  backbone:  ":1-168@C,CA,N"
+  ligand:    ":169"            # null si no hay ligando
+  metal:     ":170"            # null si no hay metal
+  solvent:   ":WAT,Na+,Cl-"    # lo que se quita en la version soluto
+  # Regiones funcionales opcionales. Aparecen como sombreado en las figuras de
+  # RMSF y como grupos en el DCCM. Nombre libre -> mascara.
+  regions:
+    P-loop:    ":10-17"
+    Switch-I:  ":30-40"
+    Switch-II: ":59-76"
+
+# -----------------------------------------------------------------------------
+#  TARGET SETS  (opcional, NO sesga la deteccion de bolsillos)
+# -----------------------------------------------------------------------------
+#  Conjuntos de residuos de interes previo (p.ej. una prediccion de PocketMiner,
+#  un sitio conocido, residuos de una publicacion). Los detectores de cavidades
+#  NO los usan: barren la proteina completa. Estos conjuntos solo se emplean
+#  a posteriori, para responder "el bolsillo que detecte, cuanto solapa con lo
+#  que yo esperaba?" y para poder comparar con analisis anteriores.
+#  Dejalo vacio ({}) si quieres una busqueda completamente ciega.
+target_sets: {}
+#  Ejemplo:
+#  target_sets:
+#    pocketminer_candidate:
+#      residues: [4, 5, 16, 17, 21, 24, 41, 42, 44, 45, 51, 53, 55]
+#      note: "pocket_id=1, candidate_pocket=True"
+#    mutation_sensitive:
+#      residues: [11, 14, 29, 32]
+#      note: "control negativo"
+
+# -----------------------------------------------------------------------------
+#  BRAZOS  (arms) = las trayectorias que se van a comparar
+# -----------------------------------------------------------------------------
+#  Cada brazo es una entrada con:
+#    kind:      cmd | gamd            (gamd activa el QC de boost y reweighting)
+#    role:      baseline | test | reference   (solo etiqueta para los informes)
+#    topology:  clave de topologies
+#    dt_ps:     ps entre frames guardados (= ntwx * dt del .in)
+#    segments:  lista de tramos a concatenar, en orden temporal
+#  Cada segmento:
+#    traj:       ruta al .nc
+#    mdout:      ruta al md.out (para provenance y QC termodinamico); null si no hay
+#    gamdlog:    ruta al gamd.log (solo kind: gamd); null si no hay
+#    t0_ps:      tiempo Amber del PRIMER frame guardado de ESTE tramo.
+#                Se declara por tramo, no por brazo, para que un hueco entre
+#                tramos (p.ej. un tramo que murio antes de su ultimo .rst)
+#                quede registrado en el eje de tiempo real en vez de disimularse.
+#                null -> el preflight lo lee del md.out.
+#    keep:       "all"  |  [primero, ultimo]  (1-indexado, inclusivo)
+#                Usa keep para recortar tramos incompletos. El driver te propone
+#                el recorte solo, si detecta desalineamiento frames/gamd.log.
+arms:
+  cmd_100ns:
+    kind: cmd
+    role: baseline
+    topology: main
+    dt_ps: 10.0
+    segments:
+      - traj:    /ruta/05_cmd/cmd_prod.nc
+        mdout:   /ruta/05_cmd/cMD.out
+        gamdlog: null
+        t0_ps:   null
+        keep:    all
+
+# -----------------------------------------------------------------------------
+#  PREPROCESADO
+# -----------------------------------------------------------------------------
+preprocess:
+  # Referencia para el alineamiento RMS. null = primer frame del primer brazo.
+  reference: null
+  reference_mask: null        # null -> usa masks.ca
+  # Version SOLUTO: se quita el solvente, se autoimagen y se alinea. Todos los
+  # frames. Es la base de RMSD/RMSF/PCA/DCCM/clustering/cavidades.
+  solute:
+    stride: 1
+  # Version SISTEMA COMPLETO: conserva aguas e iones, solo autoimage. Estriada,
+  # porque pesa ~10x. Es la base de hidratacion y coordinacion del metal.
+  full:
+    stride: 10
+  # Comprobacion de integridad PBC: distancias entre centros de masa. Un salto
+  # de imagen se ve como un salto discreto de decenas de A.
+  pbc_check: true
+
+# -----------------------------------------------------------------------------
+#  DESCARTE DE VENTANA INICIAL
+# -----------------------------------------------------------------------------
+#  El driver mide RMSD, Rg y (en GaMD) dV, busca el punto a partir del cual son
+#  estacionarios, y TE PROPONE una ventana a descartar explicando por que.
+#  La decision final es tuya y queda escrita aqui.
+discard:
+  mode: interactive          # interactive | fixed | none
+  # Solo se usa con mode: fixed. ns a descartar al inicio de cada brazo.
+  fixed_ns: {}
+  # Umbrales que disparan la propuesta de descarte.
+  thresholds:
+    rmsd_drift_A: 0.30       # deriva de RMSD entre bloques que se considera no estacionaria
+    dv_drift_frac: 0.10      # deriva relativa de <dV> entre bloques
+    block_ns: 10.0           # tamano de bloque para el test de estacionariedad
+
+# -----------------------------------------------------------------------------
+#  ANALISIS  (todo true por defecto; pon false lo que no quieras)
+# -----------------------------------------------------------------------------
+#  El driver tambien te deja desactivarlos interactivamente sin editar el YAML.
+analyses:
+  provenance:        true    # reconstruye la cadena de simulacion y busca incoherencias
+  thermodynamic_qc:  true    # T, P, V, densidad, energias desde los md.out
+  structural_qc:     true    # RMSD, RMSF, Rg, SASA, PBC, puentes de H
+  metal_site:        true    # coordinacion del metal (requiere masks.metal)
+  hydration:         true    # aguas en el bolsillo / capa de solvatacion
+  gamd_qc:           true    # dV, anarmonicidad, estacionariedad del boost
+  gamd_reweight:     true    # PMF reponderado por cumulantes de 2o orden
+  global_dynamics:   true    # PCA, DCCM
+  clustering:        true    # clustering conformacional
+  convergence:       true    # RMSF por bloques, contenido cosenoidal, KL, cobertura
+  pocket_detection:  true    # deteccion de cavidades sin sesgo
+  pocket_dynamics:   true    # apertura/volumen/SASA de las cavidades detectadas
+  representatives:   true    # extraccion de PDB representativos
+  figures:           true
+  tables:            true
+  reports:           true
+
+# -----------------------------------------------------------------------------
+#  DETECCION DE BOLSILLOS
+# -----------------------------------------------------------------------------
+pockets:
+  # Cuantos y cuales metodos. El driver te deja elegir un subconjunto.
+  # Todos barren la proteina COMPLETA: ninguno recibe residuos predefinidos.
+  methods: [mdpocket, pocketminer, grid, voronoi]
+
+  # Numero de frames que recibe cada detector. El preflight estima el tiempo
+  # de calculo con estos numeros y te lo dice ANTES de lanzar nada.
+  # Se toman equiespaciados de la ventana valida de cada brazo.
+  n_frames:
+    mdpocket:    2000
+    pocketminer:  400
+    grid:        1000
+    voronoi:     1000
+
+  mdpocket:
+    # Binario. null -> se busca en el PATH y en los envs de conda conocidos.
+    binary: null
+    min_alpha_sphere_radius: 3.0
+    max_alpha_sphere_radius: 6.0
+    # Umbral de densidad para binarizar el mapa de frecuencia de cavidad.
+    density_isovalue: 0.5
+
+  pocketminer:
+    # Directorio del repositorio de PocketMiner (el que contiene models/).
+    repo: external/PocketMiner
+    # Env de conda con TensorFlow para PocketMiner.
+    conda_env: pocketminer
+    # Un residuo se cuenta como "sitio criptico" si su score supera esto.
+    score_threshold: 0.7
+
+  grid:
+    spacing: 1.0             # A, paso de la rejilla
+    probe_radius: 1.4        # A, radio de la sonda de solvente
+    min_volume_A3: 50.0      # A^3, volumen minimo para reportar una cavidad
+    burial_min: 0.55         # fraccion de direcciones bloqueadas para contar como enterrado
+
+  voronoi:
+    # min/max del radio de la esfera vacia. Son los mismos limites que usa
+    # fpocket para sus alpha-spheres: por debajo de 3 A la esfera cabe en
+    # cualquier hueco del empaquetamiento, por encima de 6.2 A ya es disolvente.
+    min_sphere_A: 3.0
+    max_sphere_A: 6.2
+    min_volume_A3: 30.0
+    # Filtro de enterramiento: atomos que debe haber a menos de burial_cutoff_A.
+    # Es el parametro critico: con valores bajos el detector funde toda la
+    # superficie externa en una sola cavidad de miles de A^3.
+    burial_cutoff_A: 8.0
+    burial_min_atoms: 60
+    cluster_eps_A: 2.5
+
+  consensus:
+    # Dos cavidades de metodos distintos son "la misma" si sus centros estan
+    # a menos de esto y comparten al menos min_jaccard de residuos de revestimiento.
+    max_center_dist_A: 5.0
+    min_jaccard: 0.30
+    # Una cavidad se reporta como hallazgo si la ven al menos tantos metodos.
+    min_methods: 2
+    # y si esta presente en al menos esta fraccion de los frames.
+    min_persistence: 0.20
+
+# -----------------------------------------------------------------------------
+#  DINAMICA DE BOLSILLOS
+# -----------------------------------------------------------------------------
+pocket_dynamics:
+  # Las coordenadas de apertura se DERIVAN de los residuos de revestimiento de
+  # cada cavidad detectada: se parte la nube de Ca en dos paredes por SVD y se
+  # eligen los pares inter-pared en contacto en la referencia.
+  auto_opening_coords: true
+  n_opening_pairs: 3         # cuantos pares por cavidad
+  contact_cutoff_A: 5.0      # d_min entre atomos pesados para considerar contacto
+  # Separacion minima en secuencia entre los dos residuos de un par. Dos
+  # residuos consecutivos estan a ~3.8 A de Ca a Ca SIEMPRE, porque los une el
+  # enlace peptidico: su distancia no puede cambiar y como coordenada de
+  # apertura no mide nada. Subirlo a 5 o 6 excluye ademas los pares i,i+4 de
+  # dentro de una helice, cuya distancia tambien esta fijada -por el puente de
+  # hidrogeno helicoidal- aunque los separen cuatro posiciones.
+  min_sequence_separation: 4
+  # Cuantos sitios del consenso reciben el seguimiento completo. Llegan
+  # ordenados por evidencia, asi que los primeros son los que ven mas metodos.
+  max_sites: 8
+  # Coordenadas manuales adicionales, opcional. Formato: nombre: [resA, resB]
+  manual_pairs: {}
+
+# -----------------------------------------------------------------------------
+#  CLUSTERING
+# -----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+#  QC ESTRUCTURAL
+# -----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+#  HIDRATACION
+# -----------------------------------------------------------------------------
+#  `watershell` compara cada molecula de disolvente con cada atomo de la mascara
+#  en cada frame. Con miles de aguas y varias mascaras es, con diferencia, el
+#  analisis mas caro del pipeline. Como el agua se reorganiza en decenas de ps,
+#  muestrear mas fino no aporta informacion independiente.
+hydration:
+  # Estriado ADICIONAL sobre la version del sistema completo, que ya viene
+  # estriada por preprocess.full.stride.
+  stride: 5
+  # Cuantos sitios del consenso reciben analisis de hidratacion. Llegan
+  # ordenados por evidencia.
+  max_sites: 4
+  # Saltarse la convencion de imagen minima. La trayectoria ya paso por
+  # autoimage, asi que las aguas proximas al soluto ya estan en la imagen
+  # correcta: el recuento sale identico y cuesta diez veces menos. Ponlo a
+  # false si tu trayectoria NO esta autoimaged.
+  noimage: true
+
+structural_qc:
+  # Algoritmo de SASA. 'surf' es LCPO y tarda ~0.02 s/frame; 'molsurf' es la
+  # superficie de Connolly exacta y tarda ~0.17 s/frame. En una trayectoria de
+  # 47000 frames eso son 16 minutos frente a 2.2 horas, para una diferencia de
+  # pocos A^2 que ninguna conclusion de este pipeline distingue.
+  sasa_method: none
+  # Serie temporal de CADA puente de hidrogeno. Son miles de vectores de
+  # longitud n_frames: en una trayectoria larga esto domina el coste de toda
+  # la etapa. Ponlo a true solo si vas a analizar puentes concretos a mano.
+  hbond_series: false
+  # Mapa de estructura secundaria residuo x frame. Util para una figura, caro
+  # de generar y de guardar. El resumen por residuo se calcula siempre.
+  dssp_per_frame: false
+
+clustering:
+  method: hieragglo          # hieragglo | dbscan | kmeans
+  mask: null                 # null -> masks.ca
+  epsilon: 2.0               # A, corte de RMSD para hieragglo/dbscan
+  n_clusters: null           # solo kmeans
+  sieve: 10                  # 1 de cada N frames para construir los clusters
+  min_cluster_frac: 0.02     # clusters por debajo de esto se agrupan en "otros"
+
+# -----------------------------------------------------------------------------
+#  PCA / DCCM
+# -----------------------------------------------------------------------------
+global_dynamics:
+  pca_mask: null             # null -> masks.ca
+  n_modes: 10
+  # PCA conjunto sobre todos los brazos (espacio comun) ademas del individual.
+  joint_pca: true
+  dccm_mask: null            # null -> masks.ca
+
+# -----------------------------------------------------------------------------
+#  REWEIGHTING de GaMD
+# -----------------------------------------------------------------------------
+reweight:
+  # cumulant2 es lo recomendado y lo unico valido si la anarmonicidad es baja.
+  # exp    = promedio exponencial exacto pero con enorme varianza.
+  # maclaurin = expansion de Maclaurin, intermedia.
+  method: cumulant2
+  # Se calcula la anarmonicidad de la distribucion de dV. Por encima de este
+  # valor el cumulante de 2o orden deja de ser fiable y el driver te avisa.
+  anharmonicity_warn: 0.10
+  # Rejilla de los PMF.
+  bins_1d: 60
+  bins_2d: 50
+  # Bins con menos de tantos frames se dejan en blanco (sin estadistica).
+  min_counts_per_bin: 10
+  # Techo del PMF en kcal/mol para las figuras.
+  pmf_ceiling: 8.0
+
+# -----------------------------------------------------------------------------
+#  CONVERGENCIA
+# -----------------------------------------------------------------------------
+convergence:
+  n_blocks: 5
+  # Contenido cosenoidal de los primeros modos de PCA. >0.5 indica que el modo
+  # es deriva difusiva y no un movimiento fisico muestreado.
+  cosine_content_warn: 0.50
+  # Divergencia KL entre las dos mitades de la trayectoria sobre PC1/PC2.
+  kl_warn: 0.50
+
+# -----------------------------------------------------------------------------
+#  RECURSOS
+# -----------------------------------------------------------------------------
+#  El preflight compara lo que pides con lo que hay y te avisa ANTES de empezar.
+resources:
+  max_ram_gb: null           # null -> detecta y deja 2 GB de margen
+  n_procs: null              # null -> nproc - 1
+  # Presupuesto de tiempo. Si la estimacion lo supera, el driver te lo dice y
+  # te propone estrides mayores en vez de lanzarse igual.
+  max_wall_hours: 6.0
+  scratch: null              # null -> results/<name>/scratch
+
+# -----------------------------------------------------------------------------
+#  FIGURAS
+# -----------------------------------------------------------------------------
+figures:
+  # Los rotulos de las figuras van en INGLES cientifico (paper-ready).
+  # Los informes y los mensajes del driver van en el idioma de report_language.
+  language: en
+  dpi: 300
+  formats: [png, pdf]
+  # Colores por brazo. null -> paleta automatica accesible.
+  arm_colors: null
+
+reports:
+  report_language: es
+  formats: [md, docx, pdf]
