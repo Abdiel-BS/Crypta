@@ -1,4 +1,4 @@
-# `MD_CRYPTIC_ANALYSIS`
+# `Crypta`
 
 Comparative molecular dynamics (cMD / GaMD) analysis and **unbiased cryptic pocket discovery** pipeline for AMBER trajectories.
 
